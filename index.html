@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Going Bananas</title>
+<meta name="description" content="Going Bananas — a first-person horror adventure in Mr. Monkey's house. By Arc Team.">
+<meta property="og:title" content="Going Bananas">
+<meta property="og:description" content="Sneak into Mr. Monkey's house. Follow the banana clues. Don't get caught.">
+<meta property="og:image" content="images/mr-monkey-street.jpg">
+<meta name="theme-color" content="#0b0a12">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0a12;
+    --bg-2: #14121f;
+    --card: #1b1828;
+    --line: #2c2840;
+    --text: #f3efe6;
+    --muted: #a39db5;
+    --banana: #ffd23f;
+    --banana-deep: #f2a900;
+    --brown: #6b3a1e;
+    --blood: #e0412f;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Nunito", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .display { font-family: "Luckiest Guy", "Nunito", sans-serif; letter-spacing: .02em; font-weight: 400; }
+
+  /* NAV */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 20;
+    background: rgba(11,10,18,.72);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .brand span { font-family: "Luckiest Guy", sans-serif; font-size: 21px; color: var(--banana); padding-top: 3px; }
+  .links { display: flex; align-items: center; gap: 22px; }
+  .links a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; }
+  .links a:hover { color: var(--text); }
+  .lang {
+    display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg-2);
+  }
+  .lang button {
+    border: 0; background: transparent; color: var(--muted); font: 800 13px "Nunito", sans-serif;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--banana); color: #1a1300; }
+
+  /* HERO */
+  .hero {
+    position: relative; min-height: 100vh; min-height: 100svh;
+    display: flex; align-items: center; padding: 96px 0 64px;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 45%, rgba(255,210,63,.16), transparent 70%),
+      radial-gradient(ellipse 80% 60% at 20% 110%, rgba(107,58,30,.45), transparent 70%),
+      linear-gradient(180deg, #07060c 0%, #110e1c 60%, var(--bg) 100%);
+    overflow: hidden;
+  }
+  .moon {
+    position: absolute; top: 12%; right: 8%; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8d8, #e8d58a 60%, #b49a3c);
+    box-shadow: 0 0 80px 20px rgba(255,226,130,.18);
+    opacity: .85;
+  }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars i {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .5;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle { 50% { opacity: .1; } }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; }
+  .hero-logo { width: min(460px, 100%); filter: drop-shadow(0 10px 40px rgba(255,210,63,.25)); }
+  .tag {
+    display: inline-block; font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--blood); border: 1px solid rgba(224,65,47,.4); padding: 4px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero p.lead { font-size: 20px; color: var(--muted); max-width: 32ch; margin: 18px 0 30px; }
+  .hero p.lead strong { color: var(--text); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+    padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: 16px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); border-color: var(--banana); }
+  .btn svg { width: 22px; height: 22px; flex: none; }
+  .btn small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); line-height: 1.1; }
+  .btn .t { line-height: 1.15; }
+  .btn.primary { background: var(--banana); color: #1a1300; border-color: var(--banana); }
+  .btn.primary small { color: #5a4500; }
+  .btn.soon { opacity: .6; pointer-events: none; }
+  .hero-art { position: relative; justify-self: center; }
+  .hero-art img { width: min(500px, 100%); filter: drop-shadow(0 30px 60px rgba(0,0,0,.6)); animation: lurk 6s ease-in-out infinite; }
+  @keyframes lurk { 50% { transform: translateY(-10px) rotate(-1deg); } }
+  .eyes {
+    position: absolute; display: flex; gap: 14px; left: -10%; bottom: 18%;
+  }
+  .eyes span {
+    width: 16px; height: 8px; background: var(--banana); border-radius: 50%;
+    box-shadow: 0 0 14px 3px rgba(255,210,63,.7); animation: blink 5s infinite;
+  }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .scroll-hint { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 13px; letter-spacing: .1em; }
+
+  /* SECTIONS */
+  section { padding: 96px 0; }
+  .eyebrow { color: var(--banana); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+  h2 { font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: clamp(34px, 5vw, 52px); line-height: 1.05; margin: 10px 0 18px; }
+  .sub { color: var(--muted); max-width: 60ch; font-size: 18px; }
+
+  /* STORY */
+  .story { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .story .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .story-img { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); position: relative; }
+  .story-img::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(11,10,18,.85));
+  }
+  .story-img figcaption {
+    position: absolute; left: 20px; bottom: 16px; z-index: 1;
+    font-family: "Luckiest Guy", sans-serif; font-size: 26px; color: var(--banana);
+  }
+  .story p { color: var(--muted); }
+  .story p strong { color: var(--text); }
+  .quote {
+    margin-top: 22px; padding: 16px 20px; border-left: 4px solid var(--banana);
+    background: rgba(255,210,63,.06); border-radius: 0 12px 12px 0; font-style: italic; color: var(--text);
+  }
+
+  /* FEATURES */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(255,210,63,.5); }
+  .card .ico { font-size: 34px; line-height: 1; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* CHARACTERS */
+  .chars { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 40px; }
+  .char {
+    display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  }
+  .char .pic {
+    aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 60%, rgba(255,210,63,.18), transparent 70%), var(--bg-2);
+  }
+  .char .pic img { width: 100%; height: 100%; object-fit: contain; }
+  .char h3 { font-family: "Luckiest Guy", sans-serif; font-weight: 400; font-size: 26px; margin: 0 0 4px; color: var(--banana); }
+  .char .role { font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--blood); }
+  .char p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+
+  /* COMING SOON */
+  .soon-band {
+    position: relative; overflow: hidden; text-align: center;
+    background:
+      repeating-linear-gradient(-45deg, rgba(255,210,63,.06) 0 22px, transparent 22px 44px),
+      linear-gradient(180deg, #0f0c18, #07060c);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .soon-band h2 { font-size: clamp(40px, 7vw, 76px); color: var(--banana); text-shadow: 0 0 40px rgba(255,210,63,.35); }
+  .soon-band .sub { margin: 0 auto; }
+
+  /* TEAM */
+  .team { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; }
+  .team-logo { background: #fff; border-radius: var(--radius); padding: 18px; }
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .person { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .person b { display: block; font-size: 17px; }
+  .person span { color: var(--muted); font-size: 14px; }
+
+  /* FOOTER */
+  footer { padding: 48px 0 36px; border-top: 1px solid var(--line); background: #07060c; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  footer .social { display: flex; gap: 10px; }
+  footer .social a {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 14px;
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  }
+  footer .social a:hover { color: var(--text); border-color: var(--banana); }
+  footer .social svg { width: 18px; height: 18px; }
+  .disclaimer { width: 100%; color: #6f6984; font-size: 13px; margin: 8px 0 0; }
+  .copy { color: var(--muted); font-size: 14px; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .hero-art img, .eyes span, .stars i { animation: none; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .chars { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
+    .links a { display: none; }
+    .hero { padding-top: 88px; }
+    .hero .wrap { grid-template-columns: 1fr; text-align: center; }
+    .hero .wrap > div:first-child { display: flex; flex-direction: column; align-items: center; }
+    .hero p.lead { margin-left: auto; margin-right: auto; }
+    .cta { justify-content: center; }
+    .hero-art { order: -1; }
+    .hero-art img { width: min(300px, 80vw); }
+    .moon { width: 80px; height: 80px; top: 80px; right: 16px; }
+    .story .wrap, .team { grid-template-columns: 1fr; }
+    .team-logo { max-width: 220px; }
+    .people { grid-template-columns: 1fr; }
+    section { padding: 72px 0; }
+  }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr; }
+    .char { grid-template-columns: 1fr; text-align: center; }
+    .char .pic { max-width: 180px; margin: 0 auto; }
+    .scroll-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="images/icon.png" alt=""><span>Going Bananas</span></a>
+    <div class="links">
+      <a href="#story" data-en="Story" data-tr="Hikaye">Story</a>
+      <a href="#features" data-en="Features" data-tr="Özellikler">Features</a>
+      <a href="#characters" data-en="Characters" data-tr="Karakterler">Characters</a>
+      <a href="#team" data-en="Team" data-tr="Ekip">Team</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag" data-en="Mobile horror adventure" data-tr="Mobil korku macerası">Mobile horror adventure</span>
+      <h1 style="margin:0"><img class="hero-logo" src="images/logo.png" alt="Going Bananas"></h1>
+      <p class="lead"
+         data-en="It's night. You're in <strong>Mr. Monkey's house</strong>. Follow the banana clues — and whatever you do, <strong>don't get caught.</strong>"
+         data-tr="Gece oldu. <strong>Mr. Monkey'nin evindesin.</strong> Muz ipuçlarını takip et — ve ne olursa olsun, <strong>yakalanma.</strong>">
+        It's night. You're in <strong>Mr. Monkey's house</strong>. Follow the banana clues — and whatever you do, <strong>don't get caught.</strong>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.akalp.goingbananas" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.8-9.8v-.2L3.7 1.7l-.1.1zM16.8 15.8l-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.3l-3.9 2.2h-.1zM16.9 15.8 13.5 12.4 3.6 22.3c.4.4 1 .4 1.7.1l11.6-6.6M16.9 8.9 5.3 2.3c-.7-.4-1.3-.3-1.7.1l9.9 9.9 3.4-3.4z"/></svg>
+          <span class="t"><small data-en="Get it on" data-tr="Hemen indir">Get it on</small>Google Play</span>
+        </a>
+        <a class="btn soon" href="#" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+          <span class="t"><small data-en="Coming soon" data-tr="Yakında">Coming soon</small>App Store</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="eyes" aria-hidden="true"><span></span><span></span></div>
+      <img src="images/monkey.png" alt="Mr. Monkey">
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true" data-en="SCROLL ↓ IF YOU DARE" data-tr="CESARETİN VARSA KAYDIR ↓">SCROLL ↓ IF YOU DARE</div>
+</header>
+
+<section class="story" id="story">
+  <div class="wrap">
+    <figure class="story-img reveal" style="margin:0">
+      <img src="images/mr-monkey-street.jpg" alt="Mr. Monkey standing on his street" loading="lazy">
+      <figcaption>Mr. Monkey's House</figcaption>
+    </figure>
+    <div class="reveal">
+      <div class="eyebrow" data-en="The story" data-tr="Hikaye">The story</div>
+      <h2 data-en="Welcome to the neighborhood." data-tr="Mahalleye hoş geldin.">Welcome to the neighborhood.</h2>
+      <p data-en="By day, it's a quiet little street with colorful houses. But everyone knows to stay away from <strong>Mr. Monkey's House</strong> — the grumpy gentleman in the top hat doesn't like visitors."
+         data-tr="Gündüzleri rengarenk evleriyle sakin bir sokak. Ama herkes <strong>Mr. Monkey'nin Evi</strong>'nden uzak durması gerektiğini bilir — silindir şapkalı huysuz beyefendi misafirlerden hiç hoşlanmaz.">
+        By day, it's a quiet little street with colorful houses. But everyone knows to stay away from <strong>Mr. Monkey's House</strong> — the grumpy gentleman in the top hat doesn't like visitors.
+      </p>
+      <p data-en="When night falls, you slip inside. Explore the rooms, sneak through the backyard and piece together the banana clues to uncover what Mr. Monkey is hiding."
+         data-tr="Gece çöktüğünde içeri süzülüyorsun. Odaları keşfet, arka bahçeden gizlice geç ve Mr. Monkey'nin ne sakladığını ortaya çıkarmak için muz ipuçlarını birleştir.">
+        When night falls, you slip inside. Explore the rooms, sneak through the backyard and piece together the banana clues to uncover what Mr. Monkey is hiding.
+      </p>
+      <div class="quote" data-en="&ldquo;Are you sure you want to quit the game?&rdquo; — you'll be asking yourself that a lot."
+           data-tr="&ldquo;Oyundan çıkmak istediğine emin misin?&rdquo; — bu soruyu kendine çok soracaksın.">
+        &ldquo;Are you sure you want to quit the game?&rdquo; — you'll be asking yourself that a lot.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow" data-en="Features" data-tr="Özellikler">Features</div>
+      <h2 data-en="Small house. Big scares." data-tr="Küçük ev. Büyük korkular.">Small house. Big scares.</h2>
+      <p class="sub" data-en="A bite-sized horror adventure built for your phone — funny on the outside, creepy on the inside."
+         data-tr="Telefonun için yapılmış, kısa ve yoğun bir korku macerası — dışı komik, içi ürkütücü.">
+        A bite-sized horror adventure built for your phone — funny on the outside, creepy on the inside.
+      </p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="ico">👁️</div>
+        <h3 data-en="First-person" data-tr="Birinci şahıs">First-person</h3>
+        <p data-en="See every dark corner through your own eyes. Touch controls made for mobile."
+           data-tr="Her karanlık köşeyi kendi gözlerinle gör. Mobile özel dokunmatik kontroller.">See every dark corner through your own eyes. Touch controls made for mobile.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico">🌙</div>
+        <h3 data-en="Night mode" data-tr="Gece modu">Night mode</h3>
+        <p data-en="The same house feels very different after dark. Listen carefully."
+           data-tr="Aynı ev karanlıkta bambaşka hissettirir. Dikkatle dinle.">The same house feels very different after dark. Listen carefully.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico">🍌</div>
+        <h3 data-en="Banana clues" data-tr="Muz ipuçları">Banana clues</h3>
+        <p data-en="Find hidden clues around the house and solve the mystery step by step."
+           data-tr="Evin içindeki gizli ipuçlarını bul ve gizemi adım adım çöz.">Find hidden clues around the house and solve the mystery step by step.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico">🏆</div>
+        <h3 data-en="Achievements" data-tr="Başarımlar">Achievements</h3>
+        <p data-en="Unlock achievements with Google Play Games and show off your courage."
+           data-tr="Google Play Games ile başarımların kilidini aç, cesaretini göster.">Unlock achievements with Google Play Games and show off your courage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="characters" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow" data-en="Characters" data-tr="Karakterler">Characters</div>
+      <h2 data-en="Meet the locals." data-tr="Mahallenin sakinleri.">Meet the locals.</h2>
+    </div>
+    <div class="chars">
+      <article class="char reveal">
+        <div class="pic"><img src="images/monkey.png" alt="Mr. Monkey" loading="lazy"></div>
+        <div>
+          <div class="role" data-en="The owner" data-tr="Ev sahibi">The owner</div>
+          <h3>Mr. Monkey</h3>
+          <p data-en="Top hat, bow tie, zero patience. He knows every creak of his house — and he will hear you."
+             data-tr="Silindir şapka, papyon, sıfır sabır. Evindeki her gıcırtıyı bilir — ve seni duyacak.">Top hat, bow tie, zero patience. He knows every creak of his house — and he will hear you.</p>
+        </div>
+      </article>
+      <article class="char reveal">
+        <div class="pic"><img src="images/banana-detective.png" alt="Detective Banana" loading="lazy"></div>
+        <div>
+          <div class="role" data-en="Your only friend" data-tr="Tek dostun">Your only friend</div>
+          <h3 data-en="Detective Banana" data-tr="Dedektif Muz">Detective Banana</h3>
+          <p data-en="Follow his clues. He's a little grumpy too, but at least he's on your side… probably."
+             data-tr="İpuçlarını takip et. O da biraz huysuz ama en azından senin tarafında… galiba.">Follow his clues. He's a little grumpy too, but at least he's on your side… probably.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="soon-band">
+  <div class="wrap reveal">
+    <div class="eyebrow" data-en="Next chapter" data-tr="Sıradaki bölüm">Next chapter</div>
+    <h2 data-en="The Basement<br>Coming Soon!" data-tr="Bodrum Katı<br>Çok Yakında!">The Basement<br>Coming Soon!</h2>
+    <p class="sub" data-en="Something is waiting downstairs. Subscribe on YouTube so you don't miss it."
+       data-tr="Aşağıda bir şey bekliyor. Kaçırmamak için YouTube'da abone ol.">Something is waiting downstairs. Subscribe on YouTube so you don't miss it.</p>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap team">
+    <img class="team-logo reveal" src="images/arc-team.png" alt="Arc Team" loading="lazy">
+    <div class="reveal">
+      <div class="eyebrow" data-en="Made by" data-tr="Yapımcı">Made by</div>
+      <h2>Arc Team</h2>
+      <p class="sub" data-en="A small family team making games we'd love to play ourselves."
+         data-tr="Kendi oynamak isteyeceğimiz oyunları yapan küçük bir aile ekibi.">A small family team making games we'd love to play ourselves.</p>
+      <div class="people">
+        <div class="person"><b>Akalp Uzun</b><span data-en="Game Developer" data-tr="Oyun Geliştirici">Game Developer</span></div>
+        <div class="person"><b>Engin Uzun</b><span data-en="Creative Concept" data-tr="Yaratıcı Konsept">Creative Concept</span></div>
+        <div class="person"><b>Neza Ceylin Uzun</b><span data-en="Music &amp; Sound" data-tr="Müzik ve Ses">Music &amp; Sound</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="copy">© <span id="year">2026</span> Arc Team · Going Bananas™</span>
+    <div class="social">
+      <a href="https://youtube.com/@akalpuzun" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+        YouTube
+      </a>
+    </div>
+    <p class="disclaimer"
+       data-en="Disclaimer: This game does not contain any form of offense or insult directed at monkeys or bananas."
+       data-tr="Uyarı: Bu oyun maymunlara veya muzlara yönelik herhangi bir saldırı ya da hakaret içermez.">
+      Disclaimer: This game does not contain any form of offense or insult directed at monkeys or bananas.
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Language toggle
+  (function () {
+    var KEY = "gb-lang";
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-" + lang + "]").forEach(function (el) {
+        el.innerHTML = el.getAttribute("data-" + lang);
+      });
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+      });
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    var initial = saved || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "en");
+    apply(initial);
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () { apply(b.dataset.lang); });
+    });
+  })();
+
+  // Stars
+  (function () {
+    var box = document.querySelector(".stars");
+    for (var i = 0; i < 70; i++) {
+      var s = document.createElement("i");
+      s.style.left = Math.random() * 100 + "%";
+      s.style.top = Math.random() * 70 + "%";
+      s.style.animationDelay = (Math.random() * 3) + "s";
+      box.appendChild(s);
+    }
+  })();
+
+  // Scroll reveal
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
